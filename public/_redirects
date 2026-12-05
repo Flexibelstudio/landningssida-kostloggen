@@ -1,0 +1,10 @@
+# Gymmens länkar på borjesbootcamp.se skickas vidare till appen.
+#   /g/<gymmets id>  = gymmets länk från Kost-vyn: alla gymmets starter och Solo
+#   /b/<startens kod> = länk till en viss bootcampstart (den är förvald)
+#   /k/<gymmets kod> = gymmets kod från SmartStudio
+https://borjesbootcamp.se/g/:id       https://app.kostloggen.se/?gymid=:id      302
+https://www.borjesbootcamp.se/g/:id   https://app.kostloggen.se/?gymid=:id      302
+https://borjesbootcamp.se/b/:kod      https://app.kostloggen.se/?bootcamp=:kod  302
+https://www.borjesbootcamp.se/b/:kod  https://app.kostloggen.se/?bootcamp=:kod  302
+https://borjesbootcamp.se/k/:kod      https://app.kostloggen.se/?gym=:kod       302
+https://www.borjesbootcamp.se/k/:kod  https://app.kostloggen.se/?gym=:kod       302
