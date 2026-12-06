@@ -92,7 +92,8 @@ function malRuta(vikt: number, malvikt: number, veckaNu: number | null, veckaNy:
   return `<div class="sim-mal${klass}"><p>${rubrik}</p>${jmf}</div>`;
 }
 
-export function setupSimulator(): void {
+/** appFragor: det som ska stå före # i länken till appen (se appLank). */
+export function setupSimulator(appFragor: string = ''): void {
   const form = document.getElementById('sim-form') as HTMLFormElement | null;
   const resultat = document.getElementById('sim-resultat');
   if (!form || !resultat) return;
@@ -189,7 +190,7 @@ export function setupSimulator(): void {
     kalReglage.min = String(plan.kalorier - 25 * Math.floor(Math.max(0, plan.kalorier - 1000) / 25));
     kalReglage.max = String(plan.kalorier + 1000);
     el('sim-plan').innerHTML = `Din plan: <strong>${tal(plan.kalorier)} kcal</strong> om dagen, ${tal(plan.stegPerDag)} steg och ${String(plan.traning.timmarPerVecka).replace('.', ',')} timmar ${INTENSITET_NAMN[plan.traning.intensitet].toLowerCase()} träning i veckan.`;
-    el<HTMLAnchorElement>('sim-cta').href = appLank(u);
+    el<HTMLAnchorElement>('sim-cta').href = appLank(u, appFragor);
 
     form.hidden = true;
     resultat.hidden = false;

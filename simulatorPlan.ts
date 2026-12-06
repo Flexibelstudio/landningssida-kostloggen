@@ -95,8 +95,11 @@ export function kontrollera(u: Partial<Uppgifter>): string | null {
  * Länken till appen. Uppgifterna ligger efter # så att de aldrig skickas till
  * någon server, och appen tar bort dem ur adressen direkt.
  * Format: plan=f_45_168_75.5_70_light (kön_ålder_längd_vikt_målvikt_aktivitet).
+ *
+ * fragor: det som ska stå före # (t.ex. "?valj=bootcamp&fran=borje" från
+ * Börjes sida, så att appen bara visar Bootcampen). Inga personuppgifter där.
  */
-export function appLank(u: Uppgifter): string {
+export function appLank(u: Uppgifter, fragor: string = ''): string {
   const plan = [u.kon === 'male' ? 'm' : 'f', u.alder, u.langd, u.vikt, u.malvikt, u.aktivitet].join('_');
-  return `https://app.kostloggen.se/#plan=${plan}`;
+  return `https://app.kostloggen.se/${fragor}#plan=${plan}`;
 }
