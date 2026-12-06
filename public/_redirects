@@ -8,3 +8,8 @@ https://borjesbootcamp.se/b/:kod      https://app.kostloggen.se/?bootcamp=:kod  
 https://www.borjesbootcamp.se/b/:kod  https://app.kostloggen.se/?bootcamp=:kod  302
 https://borjesbootcamp.se/k/:kod      https://app.kostloggen.se/?gym=:kod       302
 https://www.borjesbootcamp.se/k/:kod  https://app.kostloggen.se/?gym=:kod       302
+
+# Själva adressen borjesbootcamp.se visar Börjes sida. kostloggen.se visar den
+# vanliga sidan som förut. (200 = samma adress i webbläsaren, ! = går före index.html.)
+https://borjesbootcamp.se/            /borje/index.html                         200!
+https://www.borjesbootcamp.se/        /borje/index.html                         200!
