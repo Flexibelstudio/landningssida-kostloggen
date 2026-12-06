@@ -9,6 +9,7 @@ import {
   viktkurva, kgPerVecka, veckaForMal, rorelseForExtraKcal, forSnabbt, underskott,
 } from './energySimulator';
 import { Aktivitet, Kon, Uppgifter, Startplan, startplan, kontrollera, appLank } from './simulatorPlan';
+import { forstaBootcampRuta, bootcampDiagram, skillnadRuta, dragitText } from './simulatorBootcamp';
 
 const tal = (n: number) => Math.round(n).toLocaleString('sv-SE');
 const kg1 = (n: number) => n.toFixed(1).replace('.', ',');
@@ -92,8 +93,12 @@ function malRuta(vikt: number, malvikt: number, veckaNu: number | null, veckaNy:
   return `<div class="sim-mal${klass}"><p>${rubrik}</p>${jmf}</div>`;
 }
 
-/** appFragor: det som ska stå före # i länken till appen (se appLank). */
-export function setupSimulator(appFragor: string = ''): void {
+/**
+ * appFragor: det som ska stå före # i länken till appen (se appLank).
+ * val.bootcamp: Börjes sida - vägen till målet visas i Bootcamps om 12 veckor
+ * (simulatorBootcamp.ts). Gäller den som ska ner i vikt; annars vanliga vyn.
+ */
+export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolean } = {}): void {
   const form = document.getElementById('sim-form') as HTMLFormElement | null;
   const resultat = document.getElementById('sim-resultat');
   if (!form || !resultat) return;
@@ -112,6 +117,8 @@ export function setupSimulator(appFragor: string = ''): void {
   let u: Uppgifter;
   let plan: Startplan;
   let ny: Scenario;
+  let planText = '';
+  const visa = (id: string, synlig: boolean) => { const e = document.getElementById(id); if (e) e.hidden = !synlig; };
 
   const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const kalReglage = el<HTMLInputElement>('sim-kal');
@@ -132,12 +139,27 @@ export function setupSimulator(appFragor: string = ''): void {
     const extraKcal = ny.kalorier - nu.kalorier;
     const behov = rorelseForExtraKcal(extraKcal, u.vikt);
 
-    el('sim-mal').innerHTML = malRuta(u.vikt, u.malvikt, veckaNu, veckaNy, taktNy, andrad);
-    el('sim-diagram').innerHTML = diagram(viktkurva(plan.bmr, u.vikt, nu, veckor), viktkurva(plan.bmr, u.vikt, ny, veckor), u.malvikt, veckaNu, veckaNy);
+    // Börjes sida, för den som ska ner i vikt: hela vägen till målet i Bootcamps om 12 veckor.
+    const bootcamp = !!val0.bootcamp && u.malvikt < u.vikt - 0.5;
+    visa('sim-bootcamp-text', bootcamp);
+    visa('sim-uppskattning', bootcamp);
+    visa('sim-balans', !bootcamp);
 
-    let text = andrad
-      ? `Takt med ändringarna: <strong>${taktText(taktNy)}</strong>. Med planen: ${taktText(taktNu)}.`
-      : `Takt: <strong>${taktText(taktNu)}</strong>. Dra i reglagen och se vad som händer med målet.`;
+    let text: string;
+    if (bootcamp) {
+      const lage = { vikt: u.vikt, malvikt: u.malvikt, taktNy, taktNu, veckaNy, veckaNu };
+      el('sim-mal').innerHTML = forstaBootcampRuta(lage);
+      el('sim-diagram').innerHTML = bootcampDiagram(lage);
+      el('sim-plan').innerHTML = planText + dragitText(nu, ny);
+      text = skillnadRuta(nu, ny, veckaNu, veckaNy);
+    } else {
+      el('sim-mal').innerHTML = malRuta(u.vikt, u.malvikt, veckaNu, veckaNy, taktNy, andrad);
+      el('sim-diagram').innerHTML = diagram(viktkurva(plan.bmr, u.vikt, nu, veckor), viktkurva(plan.bmr, u.vikt, ny, veckor), u.malvikt, veckaNu, veckaNy);
+      el('sim-plan').innerHTML = planText;
+      text = andrad
+        ? `Takt med ändringarna: <strong>${taktText(taktNy)}</strong>. Med planen: ${taktText(taktNu)}.`
+        : `Takt: <strong>${taktText(taktNu)}</strong>. Dra i reglagen och se vad som händer med målet.`;
+    }
     if (extraKcal > 0) {
       text += `<span class="sim-extra">För att äta ${extraKcal} kcal mer om dagen i samma takt behöver du ungefär <strong>${tal(behov.steg)} steg till per dag</strong>, eller <strong>${String(behov.timmarMedel).replace('.', ',')} timmar medelträning till i veckan</strong>.</span>`;
     }
@@ -151,7 +173,9 @@ export function setupSimulator(appFragor: string = ''): void {
     el('sim-kal-varde').textContent = `${tal(ny.kalorier)} kcal`;
     el('sim-kal-under').textContent = extraKcal !== 0 ? `${plus(extraKcal)} kcal mot planen ${tal(nu.kalorier)}` : 'Din plan';
     el('sim-steg-varde').textContent = tal(ny.stegPerDag);
-    el('sim-steg-under').textContent = `Stegmål i planen ${tal(nu.stegPerDag)}`;
+    const stegDiff = ny.stegPerDag - nu.stegPerDag;
+    el('sim-steg-under').innerHTML = `Stegmål i planen ${tal(nu.stegPerDag)}`
+      + (bootcamp && stegDiff !== 0 ? ` · <b class="${stegDiff > 0 ? 'sim-plus' : 'sim-minus'}">${stegDiff > 0 ? '+' : '−'}${tal(Math.abs(stegDiff))}</b>` : '');
     el('sim-tim-varde').textContent = `${String(ny.traning.timmarPerVecka).replace('.', ',')} tim`;
     form.parentElement!.querySelectorAll<HTMLButtonElement>('[data-intensitet]').forEach(k =>
       k.setAttribute('aria-pressed', String(k.dataset.intensitet === ny.traning.intensitet)));
@@ -189,7 +213,7 @@ export function setupSimulator(appFragor: string = ''): void {
     // Kaloriereglaget går i steg om 25 kcal räknat från planen, så att +200 blir +200.
     kalReglage.min = String(plan.kalorier - 25 * Math.floor(Math.max(0, plan.kalorier - 1000) / 25));
     kalReglage.max = String(plan.kalorier + 1000);
-    el('sim-plan').innerHTML = `Din plan: <strong>${tal(plan.kalorier)} kcal</strong> om dagen, ${tal(plan.stegPerDag)} steg och ${String(plan.traning.timmarPerVecka).replace('.', ',')} timmar ${INTENSITET_NAMN[plan.traning.intensitet].toLowerCase()} träning i veckan.`;
+    planText = `Din plan: <strong>${tal(plan.kalorier)} kcal</strong> om dagen, ${tal(plan.stegPerDag)} steg och ${String(plan.traning.timmarPerVecka).replace('.', ',')} timmar ${INTENSITET_NAMN[plan.traning.intensitet].toLowerCase()} träning i veckan.`;
     el<HTMLAnchorElement>('sim-cta').href = appLank(u, appFragor);
 
     form.hidden = true;

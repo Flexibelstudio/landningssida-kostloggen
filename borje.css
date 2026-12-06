@@ -81,3 +81,15 @@
     .b-steg { grid-template-columns: 1fr; }
     .b-topp h1 { font-size: 2.15rem; }
 }
+
+/* Räknaren på Börjes sida: första Bootcampen, och vägen till målet i fält om 12 veckor. */
+.sim-forsta { padding: 1.1rem 1.2rem 1.2rem; }
+.sim-forsta-etikett { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #4F7A32; margin-bottom: 0.35rem; }
+.sim-mal-nas-inte .sim-forsta-etikett { color: var(--general-text); }
+.sim-forsta p { font-size: 1.75rem; line-height: 1.15; font-weight: 700; }
+.sim-forsta-text { display: block; margin-top: 0.6rem; font-size: 0.98rem; line-height: 1.5; color: var(--dark-text); }
+.sim-bootcamp-text { font-size: 0.9rem; line-height: 1.5; color: var(--light-text); margin: 0.4rem 0 0.5rem; }
+.borje .sim-text { font-size: 1rem; }
+.sim-plus { color: #4F7A32; }
+.sim-minus { color: var(--general-text); }
+

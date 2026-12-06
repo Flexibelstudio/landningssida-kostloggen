@@ -53,8 +53,8 @@ fbq('track', 'PageView');
         <!-- LÖFTET -->
         <section class="b-loftet">
             <p class="eyebrow-text">Resultatet</p>
-            <h2>Gå ner <span>6–12 kg</span> på 12 veckor.</h2>
-            <p class="b-loftet-text">Och vanor som gör att vikten stannar nere efteråt.</p>
+            <h2>Runt <span>6 kg</span> på 12 veckor.</h2>
+            <p class="b-loftet-text">Ungefär ett halvt kilo i veckan – och vanor som gör att vikten stannar nere efteråt.</p>
             <p class="b-fot">Resultaten varierar mellan personer.</p>
         </section>
 
@@ -64,7 +64,7 @@ fbq('track', 'PageView');
                 <div class="main-card sim-card">
                     <p class="eyebrow-text">Räkna själv</p>
                     <h2>När når du din målvikt?</h2>
-                    <p class="section-subtitle">Fyll i några uppgifter och dra i reglagen: mer eller mindre mat, fler steg, mer träning. Inget sparas.</p>
+                    <p class="section-subtitle">Fyll i några uppgifter och se vad din första Bootcamp ger – och hela vägen till målet. Inget sparas.</p>
 
                     <form id="sim-form" class="sim-form" novalidate>
                         <div class="sim-falt">
@@ -99,9 +99,10 @@ fbq('track', 'PageView');
                         <p id="sim-plan" class="sim-plan"></p>
                         <div id="sim-mal" aria-live="polite"></div>
                         <div id="sim-diagram" class="sim-diagram"></div>
+                        <p id="sim-bootcamp-text" class="sim-bootcamp-text" hidden>Varje fält är en Bootcamp på 12 veckor, 995 kr per gång. Efter varje väljer du själv om du vill gå en till.</p>
                         <div class="sim-forklaring">
-                            <span><i class="sim-streck sim-streck-plan"></i>Din plan</span>
                             <span><i class="sim-streck sim-streck-ny"></i>Med ändringarna</span>
+                            <span><i class="sim-streck sim-streck-plan"></i>Din plan</span>
                         </div>
                         <p id="sim-text" class="sim-text"></p>
                         <p id="sim-golv" class="sim-varning" role="alert" hidden></p>
@@ -134,6 +135,7 @@ fbq('track', 'PageView');
                         </div>
 
                         <p id="sim-balans" class="sim-balans"></p>
+                        <p id="sim-uppskattning" class="sim-balans" hidden>En uppskattning utifrån dina siffror, inget löfte. Takten avtar ofta när vikten går ner.</p>
 
                         <div class="sim-cta">
                             <a id="sim-cta" href="https://app.kostloggen.se/?valj=bootcamp&amp;fran=borje" class="btn btn-primary">Spara min plan i appen</a>

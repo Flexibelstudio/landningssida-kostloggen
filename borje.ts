@@ -2,7 +2,7 @@ import { setupSimulator } from './simulator';
 
 document.addEventListener('DOMContentLoaded', () => {
     // Från Börjes sida ska appen bara visa Börje och Bootcampen.
-    setupSimulator('?valj=bootcamp&fran=borje');
+    setupSimulator('?valj=bootcamp&fran=borje', { bootcamp: true });
 
     // Den som sparar plats (minskad rörelse) slipper filmen som rullar av sig själv.
     const film = document.querySelector<HTMLVideoElement>('.b-telefon video');
