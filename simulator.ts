@@ -167,7 +167,7 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
 
     const underGolv = ny.kalorier < plan.golv && ny.kalorier !== nu.kalorier;
     el('sim-golv').hidden = !underGolv;
-    el('sim-golv').textContent = `Det här är under ${tal(plan.golv)} kcal, den lägsta nivå appen räknar fram för dig. Vill du gå lägre, prata gärna med en coach först.`;
+    el('sim-golv').textContent = `Det här är under ${tal(plan.golv)} kcal om dagen. Med så lite mat är det svårt att få i sig tillräckligt med protein, vitaminer och mineraler, och du riskerar att tappa muskler. Har du en sjukdom, äter mediciner som påverkar vikten eller är gravid – prata med vården först.`;
     el('sim-snabbt').hidden = !forSnabbt(plan.bmr, u.vikt, ny);
 
     el('sim-kal-varde').textContent = `${tal(ny.kalorier)} kcal`;
@@ -211,10 +211,8 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
     u = kandidat;
     plan = startplan(u);
     // Kaloriereglaget går i steg om 25 kcal räknat från planen, så att +200 blir +200.
-    // På Börjes sida stannar reglaget vid golvet (1 400/1 600 kcal, aldrig under BMR) -
-    // sidan ska inte visa en snabbare väg för den som äter under det.
-    const lagst = val0.bootcamp ? plan.golv : 1000;
-    kalReglage.min = String(plan.kalorier - 25 * Math.floor(Math.max(0, plan.kalorier - lagst) / 25));
+    // Reglaget går ner till 1 000 kcal. Under golvet (1 200/1 500) visas en varning - hon bestämmer själv.
+    kalReglage.min = String(plan.kalorier - 25 * Math.floor(Math.max(0, plan.kalorier - 1000) / 25));
     kalReglage.max = String(plan.kalorier + 1000);
     planText = `Din plan: <strong>${tal(plan.kalorier)} kcal</strong> om dagen, ${tal(plan.stegPerDag)} steg och ${String(plan.traning.timmarPerVecka).replace('.', ',')} timmar ${INTENSITET_NAMN[plan.traning.intensitet].toLowerCase()} träning i veckan.`;
     el<HTMLAnchorElement>('sim-cta').href = appLank(u, appFragor);

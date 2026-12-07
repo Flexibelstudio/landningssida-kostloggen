@@ -22,11 +22,14 @@ export interface Uppgifter {
 
 const AKTIVITET_FAKTOR: Record<Aktivitet, number> = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 };
 const STEGMAL: Record<Aktivitet, number> = { sedentary: 4000, light: 7000, moderate: 10000, active: 12000 };
-const GOLV: Record<Kon, number> = { female: 1400, male: 1600 };
-const MAL_UNDERSKOTT = 500;
+// Samma regler som appen (utils/calorieFloor.ts och utils/planTakt.ts) - ändras den ena, ändra båda.
+// Golvet: 1 200/1 500 kcal. Takten: målet på en Bootcamp (12 veckor), högst 1 % av kroppsvikten i veckan.
+const GOLV: Record<Kon, number> = { female: 1200, male: 1500 };
 const MIN_UNDERSKOTT = 100;
-const MAX_UNDERSKOTT = 1000;
 const KCAL_PER_KG_PLAN = 7000;
+const PLAN_VECKOR = 12;
+const MAX_ANDEL_PER_VECKA = 0.01;
+const underskottForTakt = (kgPerVecka: number) => (kgPerVecka * KCAL_PER_KG_PLAN) / 7;
 const OVERSKOTT_UPP = 300;
 
 /** Mifflin-St Jeor, med samma dämpning vid högt BMI som appen. */
@@ -38,8 +41,8 @@ export function bmrFor(u: Pick<Uppgifter, 'kon' | 'alder' | 'langd' | 'vikt'>): 
   return bmr;
 }
 
-/** Det lägsta appen räknar fram: 1 400/1 600 kcal och aldrig under BMR. */
-export const golvFor = (kon: Kon, bmr: number) => Math.max(GOLV[kon], Math.round(bmr));
+/** Det lägsta appen räknar fram: 1 200 kcal för kvinnor, 1 500 för män. (bmr används inte längre.) */
+export const golvFor = (kon: Kon, _bmr?: number) => GOLV[kon];
 
 export interface Startplan {
   bmr: number;
@@ -57,13 +60,15 @@ export function startplan(u: Uppgifter): Startplan {
 
   let justering = 0;
   if (kg >= 1) {
-    // Ner i vikt: ca ett halvt kilo i veckan, men aldrig under golvet.
-    const underskott = Math.min(MAL_UNDERSKOTT, tdee - golv);
-    if (underskott >= MIN_UNDERSKOTT) {
+    // Ner i vikt: målet på en Bootcamp, högst 1 % av vikten i veckan, aldrig under golvet.
+    const mal = underskottForTakt(Math.min(kg / PLAN_VECKOR, u.vikt * MAX_ANDEL_PER_VECKA));
+    const utrymme = tdee - golv;
+    if (utrymme >= MIN_UNDERSKOTT) {
+      const underskott = Math.min(mal, utrymme);
       const dagar = Math.ceil((kg * KCAL_PER_KG_PLAN) / underskott);
-      justering = -Math.round(Math.min(MAX_UNDERSKOTT, (kg * KCAL_PER_KG_PLAN) / dagar));
+      justering = -Math.round((kg * KCAL_PER_KG_PLAN) / dagar);
     } else {
-      justering = -MAL_UNDERSKOTT;
+      justering = -mal;
     }
   } else if (kg <= -1) {
     justering = OVERSKOTT_UPP;
