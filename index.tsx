@@ -142,9 +142,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Initialize Course Modals
-    setupModal('modal-viktkontroll', 'btn-viktkontroll');
-    setupModal('modal-klimakteriet', 'btn-klimakteriet');
 
     // --- Image Modal ---
     const imageModal = document.getElementById('image-modal');
