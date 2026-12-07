@@ -66,6 +66,12 @@ export function forstaBootcampRuta(l: Lage, idag: Date = new Date()): string {
   }
 
   const efter = viktVid(l.vikt, l.taktNy, BOOTCAMP_VECKOR, l.malvikt);
+  // Avrundat samma som målet: säg inte "ungefär 73 kg" och "når 73 kg under din andra" i samma ruta.
+  if (l.veckaNy != null && Math.round(efter) <= Math.round(l.malvikt)) {
+    return `<div class="sim-mal sim-forsta">${rubrikrad}
+      <p>Nästan framme: <strong>${mal}</strong>.</p>
+      <span class="sim-forsta-text">I den här takten når du målet strax efter din första Bootcamp, om ungefär ${veckorText(l.veckaNy)} – runt ${manadAr(l.veckaNy, idag)}.</span></div>`;
+  }
   const kilo = Math.max(1, Math.round(l.vikt - efter));
   const fortsatt = l.veckaNy != null
     ? `Du kan gå Bootcampen flera gånger. I samma takt når du <strong>${mal} under din ${ORDNING[Math.min(bootcampNr(l.veckaNy), MAX_FALT) - 1]}</strong>, runt ${manadAr(l.veckaNy, idag)}.`
