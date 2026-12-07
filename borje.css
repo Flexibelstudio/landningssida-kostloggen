@@ -92,4 +92,5 @@
 .borje .sim-text { font-size: 1rem; }
 .sim-plus { color: #4F7A32; }
 .sim-minus { color: var(--general-text); }
-
+/* Raden under löftet: vad siffran bygger på. Ska gå att läsa, inte vara finstilt. */
+.b-grund { font-size: 1rem; line-height: 1.55; max-width: 40rem; margin-left: auto; margin-right: auto; }

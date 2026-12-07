@@ -211,7 +211,10 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
     u = kandidat;
     plan = startplan(u);
     // Kaloriereglaget går i steg om 25 kcal räknat från planen, så att +200 blir +200.
-    kalReglage.min = String(plan.kalorier - 25 * Math.floor(Math.max(0, plan.kalorier - 1000) / 25));
+    // På Börjes sida stannar reglaget vid golvet (1 400/1 600 kcal, aldrig under BMR) -
+    // sidan ska inte visa en snabbare väg för den som äter under det.
+    const lagst = val0.bootcamp ? plan.golv : 1000;
+    kalReglage.min = String(plan.kalorier - 25 * Math.floor(Math.max(0, plan.kalorier - lagst) / 25));
     kalReglage.max = String(plan.kalorier + 1000);
     planText = `Din plan: <strong>${tal(plan.kalorier)} kcal</strong> om dagen, ${tal(plan.stegPerDag)} steg och ${String(plan.traning.timmarPerVecka).replace('.', ',')} timmar ${INTENSITET_NAMN[plan.traning.intensitet].toLowerCase()} träning i veckan.`;
     el<HTMLAnchorElement>('sim-cta').href = appLank(u, appFragor);
