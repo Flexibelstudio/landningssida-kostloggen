@@ -129,12 +129,13 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
 
   const rita = () => {
     const nu = nuScenario();
+    const bas = { bmr: plan.bmr, aktivitet: u.aktivitet };
     const andrad = ny.kalorier !== nu.kalorier || ny.stegPerDag !== nu.stegPerDag
       || ny.traning.timmarPerVecka !== nu.traning.timmarPerVecka || ny.traning.intensitet !== nu.traning.intensitet;
 
     const taktText = (t: number) => Math.abs(t) < 0.05 ? 'ungefär oförändrad vikt' : `${t < 0 ? 'ner' : 'upp'} ca ${kg1(Math.abs(t))} kg i veckan`;
-    const taktNu = kgPerVecka(plan.bmr, u.vikt, nu), taktNy = kgPerVecka(plan.bmr, u.vikt, ny);
-    const veckaNu = veckaForMal(plan.bmr, u.vikt, nu, u.malvikt), veckaNy = veckaForMal(plan.bmr, u.vikt, ny, u.malvikt);
+    const taktNu = kgPerVecka(bas, u.vikt, nu), taktNy = kgPerVecka(bas, u.vikt, ny);
+    const veckaNu = veckaForMal(bas, u.vikt, nu, u.malvikt), veckaNy = veckaForMal(bas, u.vikt, ny, u.malvikt);
     const veckor = horisont(veckaNu, veckaNy);
     const extraKcal = ny.kalorier - nu.kalorier;
     const behov = rorelseForExtraKcal(extraKcal, u.vikt);
@@ -154,7 +155,7 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
       text = skillnadRuta(nu, ny, veckaNu, veckaNy);
     } else {
       el('sim-mal').innerHTML = malRuta(u.vikt, u.malvikt, veckaNu, veckaNy, taktNy, andrad);
-      el('sim-diagram').innerHTML = diagram(viktkurva(plan.bmr, u.vikt, nu, veckor), viktkurva(plan.bmr, u.vikt, ny, veckor), u.malvikt, veckaNu, veckaNy);
+      el('sim-diagram').innerHTML = diagram(viktkurva(bas, u.vikt, nu, veckor), viktkurva(bas, u.vikt, ny, veckor), u.malvikt, veckaNu, veckaNy);
       el('sim-plan').innerHTML = planText;
       text = andrad
         ? `Takt med ändringarna: <strong>${taktText(taktNy)}</strong>. Med planen: ${taktText(taktNu)}.`
@@ -168,7 +169,7 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
     const underGolv = ny.kalorier < plan.golv && ny.kalorier !== nu.kalorier;
     el('sim-golv').hidden = !underGolv;
     el('sim-golv').textContent = `Det här är under ${tal(plan.golv)} kcal om dagen. Med så lite mat är det svårt att få i sig tillräckligt med protein, vitaminer och mineraler, och du riskerar att tappa muskler. Har du en sjukdom, äter mediciner som påverkar vikten eller är gravid – prata med vården först.`;
-    el('sim-snabbt').hidden = !forSnabbt(plan.bmr, u.vikt, ny);
+    el('sim-snabbt').hidden = !forSnabbt(bas, u.vikt, ny);
 
     el('sim-kal-varde').textContent = `${tal(ny.kalorier)} kcal`;
     el('sim-kal-under').textContent = extraKcal !== 0 ? `${plus(extraKcal)} kcal mot planen ${tal(nu.kalorier)}` : 'Din plan';
@@ -180,7 +181,7 @@ export function setupSimulator(appFragor: string = '', val0: { bootcamp?: boolea
     form.parentElement!.querySelectorAll<HTMLButtonElement>('[data-intensitet]').forEach(k =>
       k.setAttribute('aria-pressed', String(k.dataset.intensitet === ny.traning.intensitet)));
 
-    const balans = Math.round(underskott(plan.bmr, u.vikt, ny));
+    const balans = Math.round(underskott(bas, u.vikt, ny));
     el('sim-balans').textContent = `Balans: ${balans >= 0 ? `ca ${balans} kcal underskott` : `ca ${-balans} kcal överskott`} per dag.`;
     el('sim-aterstall').hidden = !andrad;
   };
